@@ -1,0 +1,11 @@
+npm install react react-dom react-router-dom react-scripts axios
+npm install -D tailwindcss postcss autoprefixer
+
+npm install express mongoose dotenv cors bcrypt jsonwebtoken
+npm install --save-dev nodemon
+
+
+backend:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+npm start
