@@ -1,6 +1,8 @@
 const Habit = require('../models/Habit');
 const HabitCompletion = require('../models/HabitCompletion');
 const DailyGoals = require('../models/DailyGoals');
+const SevenDayChallenge = require('../models/SevenDayChallenge');
+const { checkHabitBadges } = require('./badgeController');
 
 exports.getHabits = async (req, res) => {
   try {
@@ -224,10 +226,27 @@ exports.completeHabit = async (req, res) => {
         }
         
         dailyGoals.goals.habitCompletion.streak = habitStreak;
+
+        // Check and award habit badges
+        try {
+          // Get total habit completions for this user
+          const totalHabits = await HabitCompletion.countDocuments({ userId });
+          await checkHabitBadges(userId, totalHabits);
+        } catch (badgeErr) {
+          console.log('Error checking habit badges:', badgeErr);
+        }
       }
       
       dailyGoals.updateCompletionStats();
       await dailyGoals.save();
+      
+      // Update 7-day challenge progress
+      try {
+        const activeChallenge = await SevenDayChallenge.getOrCreateActiveChallenge(userId);
+        await activeChallenge.updateDailyProgress(dailyGoals);
+      } catch (challengeErr) {
+        console.log('Error updating 7-day challenge:', challengeErr);
+      }
     } catch (goalErr) {
       console.log('Error updating daily goals:', goalErr);
       // Don't fail habit completion if goal update fails

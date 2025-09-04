@@ -1,5 +1,6 @@
 const { Step, StepStats } = require('../models/Step');
 const DailyGoals = require('../models/DailyGoals');
+const { checkStepBadges } = require('./badgeController');
 const mongoose = require('mongoose');
 
 // Get today's step record
@@ -116,6 +117,19 @@ const updateSteps = async (req, res) => {
         dailyGoals.goals.stepCount.completed = true;
         dailyGoals.goals.stepCount.completedAt = new Date();
         dailyGoals.goals.stepCount.streak = currentStreak;
+
+        // Check and award step badges
+        try {
+          // Get total steps from all records
+          const totalStepsData = await Step.aggregate([
+            { $match: { user: new mongoose.Types.ObjectId(req.user.id) } },
+            { $group: { _id: null, totalSteps: { $sum: '$currentSteps' } } }
+          ]);
+          const totalSteps = totalStepsData[0]?.totalSteps || 0;
+          await checkStepBadges(req.user.id, currentStreak, totalSteps);
+        } catch (badgeErr) {
+          console.log('Error checking step badges:', badgeErr);
+        }
       }
       
       dailyGoals.goals.stepCount.steps = stepRecord.currentSteps;

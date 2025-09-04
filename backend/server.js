@@ -16,6 +16,8 @@ const habitRoutes = require('./routes/habitRoutes');
 const stepRoutes = require('./routes/stepRoutes');
 const userStatsRoutes = require('./routes/userStatsRoutes');
 const dailyGoalsRoutes = require('./routes/dailyGoalsRoutes');
+const sevenDayChallengeRoutes = require('./routes/sevenDayChallengeRoutes');
+const badgeRoutes = require('./routes/badgeRoutes');
 
 app.use('/api/water', waterRoutes);
 app.use('/api/users', userRoutes);
@@ -23,6 +25,8 @@ app.use('/api/habits', habitRoutes);
 app.use('/api/steps', stepRoutes);
 app.use('/api/user-stats', userStatsRoutes);
 app.use('/api/goals', dailyGoalsRoutes);
+app.use('/api/challenge', sevenDayChallengeRoutes);
+app.use('/api/badges', badgeRoutes);
 
 app.get('/', (req, res) => {
     res.send('API is working!');

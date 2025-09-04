@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import ProgressCalendar from '../components/ProgressCalendar';
+import SevenDayChallenge from '../components/SevenDayChallenge';
+import BadgeSystem from '../components/BadgeSystem';
 
 export default function Account() {
   const navigate = useNavigate();
@@ -215,8 +217,12 @@ export default function Account() {
         )}
 
         <div className="grid xl:grid-cols-5 lg:grid-cols-1 gap-8">
-          {/* Progress Calendar - Left Side */}
-          <div className="xl:col-span-2 lg:col-span-1 order-2 xl:order-1">
+          {/* Left Side - Challenge and Calendar */}
+          <div className="xl:col-span-2 lg:col-span-1 order-2 xl:order-1 space-y-8">
+            {/* 7-Day Challenge */}
+            <SevenDayChallenge />
+            
+            {/* Progress Calendar */}
             <ProgressCalendar key={refreshKey} />
           </div>
 
@@ -442,6 +448,11 @@ export default function Account() {
                   </form>
                 )}
               </div>
+            </div>
+
+            {/* Badge System */}
+            <div className="mt-8">
+              <BadgeSystem />
             </div>
           </div>
 

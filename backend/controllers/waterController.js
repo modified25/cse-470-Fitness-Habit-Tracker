@@ -2,6 +2,7 @@
 const Water = require('../models/Water');
 const { WaterStats, DailyWater } = require('../models/WaterStats');
 const DailyGoals = require('../models/DailyGoals');
+const { checkWaterBadges } = require('./badgeController');
 
 const getUserId = (req) => {
   // be flexible with different token payload shapes
@@ -139,6 +140,18 @@ exports.addDrink = async (req, res) => {
         dailyGoals.goals.waterIntake.completed = true;
         dailyGoals.goals.waterIntake.completedAt = new Date();
         dailyGoals.goals.waterIntake.streak = currentStreak;
+
+        // Check and award water badges
+        try {
+          // Get total water goals completed
+          const totalWaterGoals = await DailyGoals.countDocuments({
+            userId,
+            'goals.waterIntake.completed': true
+          });
+          await checkWaterBadges(userId, currentStreak, totalWaterGoals);
+        } catch (badgeErr) {
+          console.log('Error checking water badges:', badgeErr);
+        }
       }
       
       dailyGoals.goals.waterIntake.amount = dailyRecord.consumed;

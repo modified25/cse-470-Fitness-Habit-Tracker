@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const WeightHistory = require('../models/WeightHistory');
 const DailyGoals = require('../models/DailyGoals');
+const { checkLoginBadges } = require('./badgeController');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
@@ -100,6 +101,13 @@ exports.login = async (req, res) => {
                 dailyGoals.goals.dailyLogin.streak = currentStreak;
                 dailyGoals.updateCompletionStats();
                 await dailyGoals.save();
+
+                // Check and award login badges
+                try {
+                    await checkLoginBadges(user._id, currentStreak);
+                } catch (badgeErr) {
+                    console.log('Error checking login badges:', badgeErr);
+                }
             }
         } catch (goalErr) {
             console.log('Error updating daily goals:', goalErr);

@@ -2,6 +2,7 @@ const DailyGoals = require('../models/DailyGoals');
 const UserStats = require('../models/UserStats');
 const Water = require('../models/Water');
 const Step = require('../models/Step');
+const SevenDayChallenge = require('../models/SevenDayChallenge');
 
 // Complete daily login goal
 exports.completeLoginGoal = async (req, res) => {
@@ -59,6 +60,9 @@ exports.completeLoginGoal = async (req, res) => {
                 await userStats.save();
             }
         }
+        
+        // Update 7-day challenge progress
+        await updateSevenDayChallenge(userId);
         
         res.json({
             message: 'Login goal completed!',
@@ -130,6 +134,9 @@ exports.completeWaterGoal = async (req, res) => {
         dailyGoals.goals.waterIntake.amount = waterRecord.amount;
         dailyGoals.updateCompletionStats();
         await dailyGoals.save();
+        
+        // Update 7-day challenge progress
+        await updateSevenDayChallenge(userId);
         
         res.json({
             message: waterRecord.amount >= target ? 'Water goal completed!' : 'Water logged',
@@ -205,6 +212,9 @@ exports.completeStepGoal = async (req, res) => {
         dailyGoals.goals.stepCount.steps = stepRecord.steps;
         dailyGoals.updateCompletionStats();
         await dailyGoals.save();
+        
+        // Update 7-day challenge progress
+        await updateSevenDayChallenge(userId);
         
         res.json({
             message: stepRecord.steps >= target ? 'Step goal completed!' : 'Steps logged',
@@ -316,5 +326,31 @@ exports.getMonthlyGoalsProgress = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 };
+
+// Helper function to update 7-day challenge progress
+const updateSevenDayChallenge = async (userId) => {
+    try {
+        const today = new Date();
+        const dailyGoals = await DailyGoals.findOne({
+            userId,
+            date: {
+                $gte: new Date(today.setHours(0, 0, 0, 0)),
+                $lt: new Date(today.setHours(23, 59, 59, 999))
+            }
+        });
+        
+        if (dailyGoals && dailyGoals.totalGoalsCompleted >= 4) {
+            // All 4 main goals completed, update challenge
+            const activeChallenge = await SevenDayChallenge.getOrCreateActiveChallenge(userId);
+            await activeChallenge.updateDailyProgress(dailyGoals);
+        }
+    } catch (err) {
+        console.log('Error updating 7-day challenge:', err);
+        // Don't fail the main operation if challenge update fails
+    }
+};
+
+// Export updateSevenDayChallenge for use in other controllers
+exports.updateSevenDayChallenge = updateSevenDayChallenge;
 
 
